@@ -28,21 +28,26 @@ body {
   background-repeat: no-repeat;
 }
 
+/* ОКНО: ШИРЕ И ДЛИННЕЕ */
 .window { 
   background: var(--win-bg); 
   border: 2px solid; 
   border-color: var(--win-light) var(--win-text) var(--win-text) var(--win-light); 
   box-shadow: inset 1px 1px var(--win-white), inset -1px -1px var(--win-dark); 
   width: 100%; 
-  max-width: 95%; 
-  min-height: 80vh; 
+  max-width: 100%; /* Убрал ограничение, чтобы на телефоне было на всю ширину */
+  min-height: 90vh; /* Окно теперь почти на весь экран по высоте */
   display: flex; 
   flex-direction: column; 
   margin: 0 auto;
 }
 
+/* На ПК делаем чуть шире */
 @media (min-width: 768px) {
-  .window { max-width: 700px; }
+  .window { 
+    max-width: 800px; /* Было 700px, стало 800px */
+    min-height: 85vh;
+  }
 }
 
 .title-bar { background: var(--win-blue); color: var(--win-white); padding: 2px 4px; font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
@@ -88,14 +93,14 @@ body {
   color: #000 !important;
 }
 
-/* Ховеры по грейдам (чуть темнее) */
-.card.fn:hover, .card.fn.selected { background: #f0e68c; } /* Темнее золотой */
-.card.mw:hover, .card.mw.selected { background: #d8bfd8; } /* Темнее лавандовый */
-.card.ft:hover, .card.ft.selected { background: #b0e0e6; } /* Темнее голубой */
-.card.ww:hover, .card.ww.selected { background: #ffb6c1; } /* Темнее красный */
-.card.bs:hover, .card.bs.selected { background: #a9a9a9; } /* Темнее серый */
+/* Ховеры по грейдам */
+.card.fn:hover, .card.fn.selected { background: #f0e68c; }
+.card.mw:hover, .card.mw.selected { background: #d8bfd8; }
+.card.ft:hover, .card.ft.selected { background: #b0e0e6; }
+.card.ww:hover, .card.ww.selected { background: #ffb6c1; }
+.card.bs:hover, .card.bs.selected { background: #a9a9a9; }
 
-/* Цвет цены, времени и юзера при ховере (Синий) */
+/* Цвет цены, времени и юзера при ховере */
 .card:hover .card-price, .card.selected .card-price,
 .card:hover .card-time, .card.selected .card-time {
   color: #000080 !important;
