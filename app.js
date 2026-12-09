@@ -15,7 +15,6 @@ async function loadData() {
   list.innerHTML = '<div style="font-size: 12px; padding: 10px;">Загрузка...</div>';
 
   try {
-    // Кодируем название листа на случай пробелов
     const sheetName = encodeURIComponent(CONFIG.SHEET_NAME);
     const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${sheetName}&t=${Date.now()}&r=${Math.random()}`;
     
@@ -25,12 +24,10 @@ async function loadData() {
     
     const rows = json.table.rows;
     
-    // НЕ РЕЖЕМ МАССИВ! Берем все строки, а шапку отсеиваем внутри фильтра
     items = rows.map((r) => {
       const rawDate = r.c?.[0]?.f || r.c?.[0]?.v; // A - Время
       const n = String(r.c?.[1]?.v ?? '').trim(); // B - Название
       
-      // Если названия нет, или это шапка таблицы - пропускаем
       if (!n || n === 'undefined' || n === '' || n === 'Название' || n.includes('Название')) return null;
 
       const d = String(r.c?.[2]?.v ?? '').trim(); // C - Описание
@@ -49,7 +46,7 @@ async function loadData() {
       }
 
       return { n, d, p, c, s, un, timeText };
-    }).filter(item => item !== null); // Убираем null (пустые строки)
+    }).filter(item => item !== null);
 
     $('statusText').textContent = `Объектов: ${items.length}`;
     filterData();
@@ -86,7 +83,8 @@ function renderItems() {
     return;
   }
 
-  list.innerHTML = filteredItems.map((item, index) => {
+  // Собираем все карточки + добавляем надпись в конец
+  let html = filteredItems.map((item, index) => {
     const selectedClass = (selectedItemIndex === index) ? ' selected' : '';
     
     let catName = 'Другое';
@@ -97,17 +95,18 @@ function renderItems() {
 
     let stateText = '';
     let stateClass = '';
-    if (item.s === 1) { stateText = 'FN'; stateClass = 'fn'; }
-    else if (item.s === 2) { stateText = 'MW'; stateClass = 'mw'; }
-    else if (item.s === 3) { stateText = 'FT'; stateClass = 'ft'; }
-    else if (item.s === 4) { stateText = 'WW'; stateClass = 'ww'; }
-    else if (item.s === 5) { stateText = 'BS'; stateClass = 'bs'; }
+    let cardHoverClass = ''; // Класс для ховера карточки
+    if (item.s === 1) { stateText = 'FN'; stateClass = 'fn'; cardHoverClass = 'fn'; }
+    else if (item.s === 2) { stateText = 'MW'; stateClass = 'mw'; cardHoverClass = 'mw'; }
+    else if (item.s === 3) { stateText = 'FT'; stateClass = 'ft'; cardHoverClass = 'ft'; }
+    else if (item.s === 4) { stateText = 'WW'; stateClass = 'ww'; cardHoverClass = 'ww'; }
+    else if (item.s === 5) { stateText = 'BS'; stateClass = 'bs'; cardHoverClass = 'bs'; }
 
     const descText = (item.d === '0' || item.d === '') ? 'Нет описания' : item.d;
     const priceText = (item.p === null || item.p === 0) ? 'Не указана' : new Intl.NumberFormat('ru-RU').format(item.p) + ' ₽';
 
     return `
-    <div class="card${selectedClass}" onclick="handleCardClick(${index})">
+    <div class="card ${cardHoverClass}${selectedClass}" onclick="handleCardClick(${index})">
       <div class="card-icon">📦</div>
       <div class="card-left">
         <div class="card-title">${item.n}</div>
@@ -124,6 +123,11 @@ function renderItems() {
       </div>
     </div>
   `}).join('');
+
+  // Добавляем текст в самый низ
+  html += `<div class="delete-notice">Все объявления удаляются каждые 1-6 часов</div>`;
+  
+  list.innerHTML = html;
 }
 
 function handleCardClick(index) {
