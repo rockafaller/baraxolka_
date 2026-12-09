@@ -5,7 +5,6 @@ let selectedItemIndex = null;
 
 const $ = (id) => document.getElementById(id);
 
-// Живые часы в статус-баре
 setInterval(() => {
   const now = new Date();
   $('clock').textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
@@ -16,21 +15,23 @@ async function loadData() {
   list.innerHTML = '<div style="font-size: 12px; padding: 10px;">Загрузка...</div>';
 
   try {
-    const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${CONFIG.SHEET_NAME}&t=${Date.now()}&r=${Math.random()}`;
+    // Кодируем название листа на случай пробелов
+    const sheetName = encodeURIComponent(CONFIG.SHEET_NAME);
+    const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${sheetName}&t=${Date.now()}&r=${Math.random()}`;
+    
     const res = await fetch(url, { cache: 'no-store' });
     const text = await res.text();
     const json = JSON.parse(text.match(/setResponse\(([\s\S]*)\)/)[1]);
     
     const rows = json.table.rows;
-    // Берем строки со 2-й (индекс 1), так как 0 - заголовки
-    const dataRows = rows.slice(1);
-
-    items = dataRows.map((r) => {
+    
+    // НЕ РЕЖЕМ МАССИВ! Берем все строки, а шапку отсеиваем внутри фильтра
+    items = rows.map((r) => {
       const rawDate = r.c?.[0]?.f || r.c?.[0]?.v; // A - Время
       const n = String(r.c?.[1]?.v ?? '').trim(); // B - Название
       
-      // Отсеиваем пустые строки и шапки
-      if (!n || n === 'undefined' || n === '' || n === 'Название') return null;
+      // Если названия нет, или это шапка таблицы - пропускаем
+      if (!n || n === 'undefined' || n === '' || n === 'Название' || n.includes('Название')) return null;
 
       const d = String(r.c?.[2]?.v ?? '').trim(); // C - Описание
       const rawP = r.c?.[3]?.v;                   // D - Цена
@@ -41,7 +42,6 @@ async function loadData() {
       const un = rawUn.replace(/[@\s"']/g, '');
       const p = (rawP !== undefined && rawP !== null && rawP !== '') ? Number(rawP) : null;
 
-      // Достаем время ЧЧ:ММ
       let timeText = '';
       if (rawDate) {
         const match = String(rawDate).match(/\d{2}:\d{2}/);
@@ -49,15 +49,15 @@ async function loadData() {
       }
 
       return { n, d, p, c, s, un, timeText };
-    }).filter(item => item !== null);
+    }).filter(item => item !== null); // Убираем null (пустые строки)
 
     $('statusText').textContent = `Объектов: ${items.length}`;
     filterData();
 
   } catch (e) {
-    console.error(e);
+    console.error("Ошибка:", e);
     $('statusText').textContent = 'Ошибка чтения';
-    list.innerHTML = '<div style="font-size: 12px; padding: 10px; color: red;">Ошибка загрузки данных</div>';
+    list.innerHTML = '<div style="font-size: 12px; padding: 10px; color: red;">Ошибка загрузки данных. Проверь доступ к таблице.</div>';
   }
 }
 
@@ -75,7 +75,6 @@ function filterData() {
 function renderItems() {
   const list = $('list');
   
-  // Если ничего нет
   if (!filteredItems || !filteredItems.length) {
     list.innerHTML = `
       <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 200px; padding: 20px; text-align: center; font-family: 'Tahoma', sans-serif;">
@@ -90,14 +89,12 @@ function renderItems() {
   list.innerHTML = filteredItems.map((item, index) => {
     const selectedClass = (selectedItemIndex === index) ? ' selected' : '';
     
-    // Категории (включая 4 - Другое)
     let catName = 'Другое';
     if (item.c === 1) catName = 'Подик';
     else if (item.c === 2) catName = 'Одноразка';
     else if (item.c === 3) catName = 'Жижа';
     else if (item.c === 4) catName = 'Другое';
 
-    // Состояния
     let stateText = '';
     let stateClass = '';
     if (item.s === 1) { stateText = 'FN'; stateClass = 'fn'; }
