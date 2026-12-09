@@ -39,10 +39,26 @@ async function loadData() {
       const un = rawUn.replace(/[@\s"']/g, '');
       const p = (rawP !== undefined && rawP !== null && rawP !== '') ? Number(rawP) : null;
 
+      // НОВЫЙ ПАРСИНГ ВРЕМЕНИ (ЧЧ:ММ)
       let timeText = '';
       if (rawDate) {
-        const match = String(rawDate).match(/\d{2}:\d{2}/);
-        if (match) timeText = match[0];
+        // Если это объект даты, который отдает гугл
+        if (typeof rawDate === 'string' && rawDate.startsWith('Date(')) {
+          const match = rawDate.match(/Date\((\d+),(\d+),(\d+),(\d+),(\d+)/);
+          if (match) {
+            const hours = String(match[4]).padStart(2, '0');
+            const minutes = String(match[5]).padStart(2, '0');
+            timeText = `${hours}:${minutes}`;
+          }
+        } else {
+          // Если это обычная строка типа "09.12.2026 17:40:00"
+          const match = String(rawDate).match(/(\d{1,2}):(\d{2})/);
+          if (match) {
+            const hours = String(match[1]).padStart(2, '0');
+            const minutes = match[2];
+            timeText = `${hours}:${minutes}`;
+          }
+        }
       }
 
       return { n, d, p, c, s, un, timeText };
@@ -83,7 +99,6 @@ function renderItems() {
     return;
   }
 
-  // Собираем все карточки + добавляем надпись в конец
   let html = filteredItems.map((item, index) => {
     const selectedClass = (selectedItemIndex === index) ? ' selected' : '';
     
@@ -95,7 +110,7 @@ function renderItems() {
 
     let stateText = '';
     let stateClass = '';
-    let cardHoverClass = ''; // Класс для ховера карточки
+    let cardHoverClass = '';
     if (item.s === 1) { stateText = 'FN'; stateClass = 'fn'; cardHoverClass = 'fn'; }
     else if (item.s === 2) { stateText = 'MW'; stateClass = 'mw'; cardHoverClass = 'mw'; }
     else if (item.s === 3) { stateText = 'FT'; stateClass = 'ft'; cardHoverClass = 'ft'; }
@@ -124,7 +139,6 @@ function renderItems() {
     </div>
   `}).join('');
 
-  // Добавляем текст в самый низ
   html += `<div class="delete-notice">Все объявления удаляются каждые 1-6 часов</div>`;
   
   list.innerHTML = html;
