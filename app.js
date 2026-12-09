@@ -39,10 +39,9 @@ async function loadData() {
       const un = rawUn.replace(/[@\s"']/g, '');
       const p = (rawP !== undefined && rawP !== null && rawP !== '') ? Number(rawP) : null;
 
-      // НОВЫЙ ПАРСИНГ ВРЕМЕНИ (ЧЧ:ММ)
+      // ПАРСИНГ ВРЕМЕНИ ЧЧ:ММ
       let timeText = '';
       if (rawDate) {
-        // Если это объект даты, который отдает гугл
         if (typeof rawDate === 'string' && rawDate.startsWith('Date(')) {
           const match = rawDate.match(/Date\((\d+),(\d+),(\d+),(\d+),(\d+)/);
           if (match) {
@@ -51,7 +50,6 @@ async function loadData() {
             timeText = `${hours}:${minutes}`;
           }
         } else {
-          // Если это обычная строка типа "09.12.2026 17:40:00"
           const match = String(rawDate).match(/(\d{1,2}):(\d{2})/);
           if (match) {
             const hours = String(match[1]).padStart(2, '0');
