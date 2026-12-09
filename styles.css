@@ -10,14 +10,20 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Tahoma', 'MS Sans Serif', sans-serif; }
 
-body { 
+/* ФОН И БАЗА */
+html, body { 
   background-color: var(--bg-teal); 
   color: var(--win-text); 
-  min-height: 100vh; 
-  padding: 10px; 
+  height: 100%; 
+  width: 100%;
+  overflow: hidden; /* Убираем прокрутку самого тела */
+}
+
+body { 
   display: flex; 
   justify-content: center; 
-  align-items: flex-start; 
+  align-items: center; 
+  padding: 2px; /* ТЕ САМЫЕ ПАРУ ПИКСЕЛЕЙ ФОНА */
 }
 
 .bg-layer { 
@@ -28,39 +34,30 @@ body {
   background-repeat: no-repeat;
 }
 
-/* ОКНО: ШИРЕ И ДЛИННЕЕ */
+/* ОКНО НА ВЕСЬ ЭКРАН */
 .window { 
   background: var(--win-bg); 
   border: 2px solid; 
   border-color: var(--win-light) var(--win-text) var(--win-text) var(--win-light); 
   box-shadow: inset 1px 1px var(--win-white), inset -1px -1px var(--win-dark); 
   width: 100%; 
-  max-width: 100%; /* Убрал ограничение, чтобы на телефоне было на всю ширину */
-  min-height: 90vh; /* Окно теперь почти на весь экран по высоте */
+  height: 100%; /* Растягиваем на всю высоту */
   display: flex; 
   flex-direction: column; 
-  margin: 0 auto;
 }
 
-/* На ПК делаем чуть шире */
-@media (min-width: 768px) {
-  .window { 
-    max-width: 800px; /* Было 700px, стало 800px */
-    min-height: 85vh;
-  }
-}
-
-.title-bar { background: var(--win-blue); color: var(--win-white); padding: 2px 4px; font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+.title-bar { background: var(--win-blue); color: var(--win-white); padding: 2px 4px; font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
 .window-controls { display: flex; gap: 2px; }
 .window-controls span { display: flex; justify-content: center; align-items: center; width: 16px; height: 14px; background: var(--win-bg); color: var(--win-text); border: 1px solid; border-color: var(--win-white) var(--win-text) var(--win-text) var(--win-white); font-size: 10px; cursor: pointer; }
-.menu-bar { display: flex; gap: 10px; padding: 2px 8px; font-size: 12px; border-bottom: 1px solid var(--win-dark); background: var(--win-bg); }
+.menu-bar { display: flex; gap: 10px; padding: 2px 8px; font-size: 12px; border-bottom: 1px solid var(--win-dark); background: var(--win-bg); flex-shrink: 0; }
 .menu-bar span { cursor: pointer; padding: 0 2px; }
 .menu-bar span:hover { background: var(--win-blue); color: var(--win-white); }
-.toolbar { padding: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; border-bottom: 1px solid var(--win-dark); box-shadow: 0 1px 0 var(--win-white); }
+.toolbar { padding: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; border-bottom: 1px solid var(--win-dark); box-shadow: 0 1px 0 var(--win-white); flex-shrink: 0; }
 .btn { background: var(--win-bg); border: 2px solid; border-color: var(--win-white) var(--win-text) var(--win-text) var(--win-white); padding: 4px 8px; font-size: 12px; cursor: pointer; color: var(--win-text); }
 .btn:active { border-color: var(--win-text) var(--win-white) var(--win-white) var(--win-text); padding: 5px 7px 3px 9px; }
 .win95-select { background: var(--win-white); border: 2px solid; border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark); padding: 2px; font-size: 12px; outline: none; }
 
+/* РАБОЧАЯ ОБЛАСТЬ - ЗАНИМАЕТ ВСЁ ОСТАВШЕЕСЯ МЕСТО */
 .window-body { 
   padding: 5px; 
   background: var(--win-white); 
@@ -68,7 +65,9 @@ body {
   border: 2px solid; 
   border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark); 
   flex: 1; 
-  overflow-y: auto; 
+  overflow-y: auto; /* Скролл только внутри списка */
+  display: flex;
+  flex-direction: column;
 }
 
 .list { display: flex; flex-direction: column; gap: 2px; }
@@ -83,9 +82,10 @@ body {
   cursor: pointer; 
   border: 1px dotted transparent; 
   transition: background-color 0.1s;
+  flex-shrink: 0;
 }
 
-/* Текст всегда черный, даже при ховере */
+/* Текст всегда черный */
 .card:hover .card-title, .card.selected .card-title,
 .card:hover .card-desc, .card.selected .card-desc,
 .card:hover .card-price, .card.selected .card-price,
@@ -131,9 +131,11 @@ body {
   margin-top: auto;
 }
 
-.status-bar { display: flex; gap: 2px; padding: 2px; font-size: 11px; }
+/* СТАТУС БАР - ПРИБИТ К НИЗУ */
+.status-bar { display: flex; gap: 2px; padding: 2px; font-size: 11px; flex-shrink: 0; margin-top: auto;}
 .status-bar > div { border: 1px solid; border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark); padding: 2px 5px; }
 
+/* ЭКРАНЫ 18+ И FAQ */
 .age-gate, .age-blocked, .faq-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
 .age-blocked { display: none; }
 .meme-img { width: 100%; max-height: 150px; object-fit: cover; border: 2px solid; border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark); margin-bottom: 10px; }
