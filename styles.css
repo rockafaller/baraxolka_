@@ -10,10 +10,48 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Tahoma', 'MS Sans Serif', sans-serif; }
 
-body { background-color: var(--bg-teal); color: var(--win-text); min-height: 100vh; padding: 10px; display: flex; justify-content: center; align-items: flex-start; }
-.bg-layer { position: fixed; inset: 0; z-index: -1; background-image: url('bg.jpg'); background-size: cover; background-position: center; }
+body { 
+  background-color: var(--bg-teal); 
+  color: var(--win-text); 
+  min-height: 100vh; 
+  padding: 10px; 
+  display: flex; 
+  justify-content: center; 
+  align-items: flex-start; 
+}
 
-.window { background: var(--win-bg); border: 2px solid; border-color: var(--win-light) var(--win-text) var(--win-text) var(--win-light); box-shadow: inset 1px 1px var(--win-white), inset -1px -1px var(--win-dark); width: 100%; max-width: 600px; display: flex; flex-direction: column; }
+/* ИСПРАВЛЕННЫЙ ФОН */
+.bg-layer { 
+  position: fixed; 
+  inset: 0; 
+  z-index: -1; 
+  background-image: url('bg.jpg'); 
+  background-size: cover; /* Заполняет экран, сохраняя пропорции, но без дикого растяжения */
+  background-position: center; 
+  background-repeat: no-repeat;
+}
+
+/* ОКНО: ШИРЕ И ДЛИННЕЕ */
+.window { 
+  background: var(--win-bg); 
+  border: 2px solid; 
+  border-color: var(--win-light) var(--win-text) var(--win-text) var(--win-light); 
+  box-shadow: inset 1px 1px var(--win-white), inset -1px -1px var(--win-dark); 
+  width: 100%; 
+  max-width: 95%; /* Теперь окно почти на весь экран (для мобилки) */
+  min-height: 80vh; /* Окно стало выше */
+  display: flex; 
+  flex-direction: column; 
+  margin: 0 auto;
+}
+
+/* Для ПК, чтобы окно не было слишком огромным */
+@media (min-width: 768px) {
+  .window {
+    max-width: 700px; /* Чуть шире, чем было (было 600px) */
+  }
+}
+
 .title-bar { background: var(--win-blue); color: var(--win-white); padding: 2px 4px; font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
 .window-controls { display: flex; gap: 2px; }
 .window-controls span { display: flex; justify-content: center; align-items: center; width: 16px; height: 14px; background: var(--win-bg); color: var(--win-text); border: 1px solid; border-color: var(--win-white) var(--win-text) var(--win-text) var(--win-white); font-size: 10px; cursor: pointer; }
@@ -24,7 +62,17 @@ body { background-color: var(--bg-teal); color: var(--win-text); min-height: 100
 .btn { background: var(--win-bg); border: 2px solid; border-color: var(--win-white) var(--win-text) var(--win-text) var(--win-white); padding: 4px 8px; font-size: 12px; cursor: pointer; color: var(--win-text); }
 .btn:active { border-color: var(--win-text) var(--win-white) var(--win-white) var(--win-text); padding: 5px 7px 3px 9px; }
 .win95-select { background: var(--win-white); border: 2px solid; border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark); padding: 2px; font-size: 12px; outline: none; }
-.window-body { padding: 5px; background: var(--win-white); margin: 2px; border: 2px solid; border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark); flex: 1; overflow-y: auto; min-height: 300px; }
+
+.window-body { 
+  padding: 5px; 
+  background: var(--win-white); 
+  margin: 2px; 
+  border: 2px solid; 
+  border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark); 
+  flex: 1; 
+  overflow-y: auto; 
+  /* Убрал фиксированную минимальную высоту, так как окно теперь и так длинное */
+}
 
 .list { display: flex; flex-direction: column; gap: 2px; }
 .card { background: var(--win-white); padding: 4px; display: flex; gap: 10px; align-items: center; cursor: pointer; border: 1px dotted transparent; }
