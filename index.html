@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>unregistered.baraxolka</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="bg-layer" id="bgLayer"></div>
+
+<!-- ЭКРАН 18+ -->
+<div class="age-gate" id="ageGate">
+  <div class="window" style="max-width: 320px;">
+    <div class="title-bar">
+      <span>Warning</span>
+      <div class="window-controls"><span>X</span></div>
+    </div>
+    <div class="window-body" style="text-align: center; padding: 15px;">
+      <img src="meme18.png" alt="Meme 18+" class="meme-img" onerror="this.style.display='none'">
+      <h2 style="font-size: 14px; margin: 10px 0;">Вам есть 18 лет?</h2>
+      <p style="font-size: 12px; margin-bottom: 15px; color: #333;">Продажа никотинсодержащей продукции лицам младше 18 лет запрещена.</p>
+      <div style="display: flex; justify-content: center; gap: 10px;">
+        <button class="btn" id="ageYes">Да, есть</button>
+        <button class="btn" id="ageNo">Нет, младше</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ЭКРАН БЛОКИРОВКИ -->
+<div class="age-blocked" id="ageBlocked">
+  <div class="window" style="max-width: 320px;">
+    <div class="title-bar" style="background: #800000;">
+      <span>Fatal Error</span>
+    </div>
+    <div class="window-body" style="text-align: center; padding: 15px;">
+      <img src="memeban.png" alt="Meme Ban" class="meme-img" onerror="this.style.display='none'">
+      <h2 style="font-size: 16px; color: red; margin: 10px 0;">ВХОД ЗАПРЕЩЕН</h2>
+      <p style="font-size: 12px;">Как исполнится 18, возвращайся, мы будем ждать тебя.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+<div class="app-container" id="app">
+  <div class="window">
+    <div class="title-bar">
+      <span>unregistered.baraxolka</span>
+      <div class="window-controls"><span>_</span><span>□</span><span>X</span></div>
+    </div>
+
+    <div class="menu-bar">
+      <span>Файл</span><span>Правка</span><span>Вид</span><span>Справка</span>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" id="publishBtn">➕ Опубликовать</button>
+      <button class="btn" id="faqBtn">❓ ЧаВо</button>
+      
+      <div class="filter-container">
+        <label style="font-size: 12px; margin-right: 5px;">Фильтр:</label>
+        <select id="filterSelect" class="win95-select">
+          <option value="all">ВСЕ</option>
+          <option value="1">Подики</option>
+          <option value="2">Одноразки</option>
+          <option value="3">Жижа</option>
+          <option value="4">Другое</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="window-body main-body">
+      <div class="list" id="list">
+        <div style="font-size: 12px; padding: 10px;">Загрузка данных...</div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div style="flex: 1;" id="statusText">Готово</div>
+      <div id="clock">00:00</div>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО FAQ -->
+<div class="faq-modal" id="faqModal">
+  <div class="window" style="max-width: 400px; width: 90%;">
+    <div class="title-bar">
+      <span>ЧаВо (FAQ)</span>
+      <div class="window-controls"><span id="faqClose">X</span></div>
+    </div>
+    <div class="window-body" style="padding: 15px; max-height: 70vh; overflow-y: auto;">
+      <h3 style="font-size: 13px; margin-bottom: 5px;">Состояние товаров:</h3>
+      <ul style="font-size: 12px; margin-left: 20px; margin-bottom: 15px; line-height: 1.5;">
+        <li><b>FN:</b> Идеальный внешний вид.</li>
+        <li><b>MW:</b> Почти новая вещь, микро-потертости.</li>
+        <li><b>FT:</b> Заметные царапины, самый частый вариант.</li>
+        <li><b>WW:</b> Сильно облезлая вещь, крупные царапины.</li>
+        <li><b>BS:</b> Вещь стерта до металла, много вмятин.</li>
+      </ul>
+      <h3 style="font-size: 13px; margin-bottom: 5px;">Дисклеймер:</h3>
+      <p style="font-size: 12px; line-height: 1.4;">Мы не продаем никотин. Это лишь демонстрация.</p>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

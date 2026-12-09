@@ -1,0 +1,177 @@
+const tg = window.Telegram?.WebApp;
+let items = [];
+let filteredItems = [];
+let selectedItemIndex = null; 
+
+const $ = (id) => document.getElementById(id);
+
+// Живые часы в статус-баре
+setInterval(() => {
+  const now = new Date();
+  $('clock').textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+}, 1000);
+
+async function loadData() {
+  const list = $('list');
+  list.innerHTML = '<div style="font-size: 12px; padding: 10px;">Загрузка...</div>';
+
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${CONFIG.SHEET_NAME}&t=${Date.now()}&r=${Math.random()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const text = await res.text();
+    const json = JSON.parse(text.match(/setResponse\(([\s\S]*)\)/)[1]);
+    
+    const rows = json.table.rows;
+    // Берем строки со 2-й (индекс 1), так как 0 - заголовки
+    const dataRows = rows.slice(1);
+
+    items = dataRows.map((r) => {
+      const rawDate = r.c?.[0]?.f || r.c?.[0]?.v; // A - Время
+      const n = String(r.c?.[1]?.v ?? '').trim(); // B - Название
+      
+      // Отсеиваем пустые строки и шапки
+      if (!n || n === 'undefined' || n === '' || n === 'Название') return null;
+
+      const d = String(r.c?.[2]?.v ?? '').trim(); // C - Описание
+      const rawP = r.c?.[3]?.v;                   // D - Цена
+      const c = Number(r.c?.[4]?.v ?? 0);         // E - Категория
+      const s = Number(r.c?.[5]?.v ?? 0);         // F - Состояние
+      let rawUn = String(r.c?.[6]?.v ?? '').trim(); // G - Юзер
+      
+      const un = rawUn.replace(/[@\s"']/g, '');
+      const p = (rawP !== undefined && rawP !== null && rawP !== '') ? Number(rawP) : null;
+
+      // Достаем время ЧЧ:ММ
+      let timeText = '';
+      if (rawDate) {
+        const match = String(rawDate).match(/\d{2}:\d{2}/);
+        if (match) timeText = match[0];
+      }
+
+      return { n, d, p, c, s, un, timeText };
+    }).filter(item => item !== null);
+
+    $('statusText').textContent = `Объектов: ${items.length}`;
+    filterData();
+
+  } catch (e) {
+    console.error(e);
+    $('statusText').textContent = 'Ошибка чтения';
+    list.innerHTML = '<div style="font-size: 12px; padding: 10px; color: red;">Ошибка загрузки данных</div>';
+  }
+}
+
+function filterData() {
+  const cat = $('filterSelect').value;
+  if (cat === 'all') {
+    filteredItems = items;
+  } else {
+    filteredItems = items.filter(item => item.c === Number(cat));
+  }
+  selectedItemIndex = null;
+  renderItems();
+}
+
+function renderItems() {
+  const list = $('list');
+  
+  // Если ничего нет
+  if (!filteredItems || !filteredItems.length) {
+    list.innerHTML = `
+      <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 200px; padding: 20px; text-align: center; font-family: 'Tahoma', sans-serif;">
+        <div style="font-size: 32px; margin-bottom: 10px;">📁</div>
+        <div style="font-size: 14px; font-weight: bold;">Файлы не найдены</div>
+        <div style="font-size: 12px; margin-top: 5px;">Пока что ничего нет, возвращайся завтра</div>
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = filteredItems.map((item, index) => {
+    const selectedClass = (selectedItemIndex === index) ? ' selected' : '';
+    
+    // Категории (включая 4 - Другое)
+    let catName = 'Другое';
+    if (item.c === 1) catName = 'Подик';
+    else if (item.c === 2) catName = 'Одноразка';
+    else if (item.c === 3) catName = 'Жижа';
+    else if (item.c === 4) catName = 'Другое';
+
+    // Состояния
+    let stateText = '';
+    let stateClass = '';
+    if (item.s === 1) { stateText = 'FN'; stateClass = 'fn'; }
+    else if (item.s === 2) { stateText = 'MW'; stateClass = 'mw'; }
+    else if (item.s === 3) { stateText = 'FT'; stateClass = 'ft'; }
+    else if (item.s === 4) { stateText = 'WW'; stateClass = 'ww'; }
+    else if (item.s === 5) { stateText = 'BS'; stateClass = 'bs'; }
+
+    const descText = (item.d === '0' || item.d === '') ? 'Нет описания' : item.d;
+    const priceText = (item.p === null || item.p === 0) ? 'Не указана' : new Intl.NumberFormat('ru-RU').format(item.p) + ' ₽';
+
+    return `
+    <div class="card${selectedClass}" onclick="handleCardClick(${index})">
+      <div class="card-icon">📦</div>
+      <div class="card-left">
+        <div class="card-title">${item.n}</div>
+        <div class="card-desc">${descText}</div>
+        <div class="badges">
+          <span class="badge">${catName}</span>
+          ${stateText ? `<span class="badge ${stateClass}">${stateText}</span>` : ''}
+        </div>
+      </div>
+      <div class="card-right">
+        <div class="card-price">${priceText}</div>
+        <div class="card-time">@${item.un}</div>
+        <div class="card-time">${item.timeText}</div>
+      </div>
+    </div>
+  `}).join('');
+}
+
+function handleCardClick(index) {
+  if (selectedItemIndex === index) {
+    openSeller(filteredItems[index].un);
+    selectedItemIndex = null;
+    renderItems();
+  } else {
+    selectedItemIndex = index;
+    renderItems();
+    $('statusText').textContent = `Выбран: ${filteredItems[index].n}`;
+  }
+}
+
+function openSeller(username) {
+  if (!username) return;
+  const url = `https://t.me/${username}`;
+  if (tg) tg.openTelegramLink(url);
+  else window.open(url, '_blank');
+}
+
+tg?.ready();
+tg?.expand();
+
+document.getElementById('ageYes').onclick = () => {
+  document.getElementById('ageGate').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  loadData();
+};
+
+document.getElementById('ageNo').onclick = () => {
+  document.getElementById('ageGate').style.display = 'none';
+  document.getElementById('ageBlocked').style.display = 'flex';
+};
+
+document.getElementById('publishBtn').onclick = () => {
+  if (tg) tg.openLink(CONFIG.FORM_URL); 
+  else window.open(CONFIG.FORM_URL, '_blank');
+};
+
+document.getElementById('filterSelect').onchange = filterData;
+
+const faqModal = document.getElementById('faqModal');
+document.getElementById('faqBtn').onclick = () => faqModal.classList.add('open');
+document.getElementById('faqClose').onclick = () => faqModal.classList.remove('open');
+faqModal.onclick = (e) => {
+  if (e.target === faqModal) faqModal.classList.remove('open');
+};
