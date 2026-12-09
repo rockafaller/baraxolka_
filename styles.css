@@ -20,35 +20,35 @@ body {
   align-items: flex-start; 
 }
 
-/* ИСПРАВЛЕННЫЙ ФОН */
+
 .bg-layer { 
   position: fixed; 
   inset: 0; 
   z-index: -1; 
   background-image: url('bg.jpg'); 
-  background-size: cover; /* Заполняет экран, сохраняя пропорции, но без дикого растяжения */
+  background-size: cover;
   background-position: center; 
   background-repeat: no-repeat;
 }
 
-/* ОКНО: ШИРЕ И ДЛИННЕЕ */
+
 .window { 
   background: var(--win-bg); 
   border: 2px solid; 
   border-color: var(--win-light) var(--win-text) var(--win-text) var(--win-light); 
   box-shadow: inset 1px 1px var(--win-white), inset -1px -1px var(--win-dark); 
   width: 100%; 
-  max-width: 95%; /* Теперь окно почти на весь экран (для мобилки) */
-  min-height: 80vh; /* Окно стало выше */
+  max-width: 95%;
+  min-height: 80vh; 
   display: flex; 
   flex-direction: column; 
   margin: 0 auto;
 }
 
-/* Для ПК, чтобы окно не было слишком огромным */
+
 @media (min-width: 768px) {
   .window {
-    max-width: 700px; /* Чуть шире, чем было (было 600px) */
+    max-width: 700px;
   }
 }
 
@@ -71,7 +71,6 @@ body {
   border-color: var(--win-dark) var(--win-white) var(--win-white) var(--win-dark); 
   flex: 1; 
   overflow-y: auto; 
-  /* Убрал фиксированную минимальную высоту, так как окно теперь и так длинное */
 }
 
 .list { display: flex; flex-direction: column; gap: 2px; }
@@ -107,3 +106,29 @@ body {
 ::-webkit-scrollbar { width: 16px; }
 ::-webkit-scrollbar-track { background: var(--win-bg); border-left: 1px solid var(--win-dark); }
 ::-webkit-scrollbar-thumb { background: var(--win-bg); border: 2px solid; border-color: var(--win-white) var(--win-text) var(--win-text) var(--win-white); }
+
+.card.fn:hover, .card.fn.selected { 
+  background: #fff8dc; 
+  border: 1px dotted #000; 
+}
+.card.mw:hover, .card.mw.selected { 
+  background: #e6e6fa;
+}
+.card.ft:hover, .card.ft.selected { 
+  background: #e0ffff; 
+}
+.card.ww:hover, .card.ww.selected { 
+  background: #ffe4e1; 
+}
+.card.bs:hover, .card.bs.selected { 
+  background: #d3d3d3;
+}
+
+.delete-notice {
+  text-align: center;
+  font-size: 10px;
+  color: #808080;
+  padding: 10px;
+  border-top: 1px dotted #ccc;
+  margin-top: auto;
+}
